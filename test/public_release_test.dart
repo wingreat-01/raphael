@@ -123,6 +123,16 @@ void main() {
     });
   });
 
+  test('a report email goes to the support address with the reply', () {
+    final reply = ChatMessage(
+      id: 'r', role: ChatRole.assistant, text: 'Bad & rude answer', createdAt: DateTime(2026, 11, 27), modelName: 'm',
+    );
+    final uri = ReplyReports.emailFor(reply, 'Offensive or hateful', '');
+    expect(uri.scheme, 'mailto');
+    expect(uri.path, 'raphael@prohubapps.com');
+    expect(Uri.decodeComponent(uri.query), allOf(contains('subject=RAPHAEL reply report: Offensive or hateful'), contains('Bad & rude answer')));
+  });
+
   test('a reported reply is kept with its reason', () async {
     final reply = ChatMessage(
       id: 'r', role: ChatRole.assistant, text: 'Bad answer', createdAt: DateTime(2026, 11, 27), modelName: 'm',

@@ -8,7 +8,7 @@ import '../core/web_tools.dart';
 Future<void> openLink(BuildContext context, String url) async {
   final uri = Uri.tryParse(url);
   var ok = false;
-  if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
+  if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http' || uri.scheme == 'mailto')) {
     try {
       ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {}

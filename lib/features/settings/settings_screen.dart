@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';
+import '../../core/app_links.dart';
 import '../../core/ui.dart';
+import '../tools/ui/source_chips.dart' show openLink;
 import '../ai/ai_settings.dart';
 import '../ai/online/ai_service.dart';
 import '../avatar/rafael_avatar.dart';
@@ -222,7 +224,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ]),
             const SectionLabel('About'),
-            const _Group(children: [_VersionTile()]),
+            _Group(children: [
+              const _VersionTile(),
+              ListTile(
+                leading: const Icon(Icons.privacy_tip_outlined, color: RaphaelColors.cyan),
+                title: const Text('Privacy policy'),
+                trailing: const Icon(Icons.open_in_new_rounded, size: 18, color: RaphaelColors.textMuted),
+                onTap: () => openLink(context, AppLinks.privacyPolicy),
+              ),
+              ListTile(
+                leading: const Icon(Icons.mail_outline_rounded, color: RaphaelColors.cyan),
+                title: const Text('Contact support'),
+                subtitle: const Text(AppLinks.supportEmail,
+                    style: TextStyle(fontSize: 12, color: RaphaelColors.textMuted)),
+                onTap: () => openLink(context, AppLinks.email(subject: 'RAPHAEL support').toString()),
+              ),
+            ]),
             const SizedBox(height: 16),
             const Text(
               'Settings and API keys are saved on this device. '
