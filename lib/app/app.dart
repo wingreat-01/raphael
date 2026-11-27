@@ -15,6 +15,7 @@ import '../features/memory/memory_extractor.dart';
 import '../features/memory/memory_repository.dart';
 import '../features/memory/memory_service.dart';
 import '../core/permission_rationale.dart';
+import '../features/onboarding/onboarding_screen.dart';
 import '../features/quick/bubble_voice.dart';
 import '../features/finance/exchange_rates.dart';
 import '../features/tools/maps/routes.dart';
@@ -160,6 +161,9 @@ class _RaphaelAppState extends State<RaphaelApp> {
   late final FloatingBubble _bubble = widget.bubble ?? FloatingBubble();
   late final ResourceManager _resources = ResourceManager(voice: _voice);
 
+  /// null = still checking; true = show first-time setup.
+  late final ValueNotifier<bool?> _setup = ValueNotifier(widget.keys == null ? null : false);
+
   /// Hold the floating bubble to talk without opening RAPHAEL.
   late final BubbleVoice _bubbleVoice = BubbleVoice(bubble: _bubble, voice: _voice);
 
@@ -182,6 +186,11 @@ class _RaphaelAppState extends State<RaphaelApp> {
         if (_keys.mapsKey != null && !s.personalFeatures) {
           unawaited(widget.settings.update(s.copyWith(personalFeatures: true)));
         }
+        // Setup is for new users: anyone with a key already has it done.
+        unawaited(OnboardingScreen.isDone().then((done) {
+          if (!done && _keys.any) unawaited(OnboardingScreen.markDone());
+          _setup.value = !done && !_keys.any;
+        }));
       }));
     }
     unawaited(_chat.init());
@@ -228,7 +237,14 @@ class _RaphaelAppState extends State<RaphaelApp> {
           theme: RaphaelTheme.dark(),
           darkTheme: RaphaelTheme.dark(),
           themeMode: ThemeMode.dark,
-          home: const HomeShell(),
+          home: ValueListenableBuilder<bool?>(
+            valueListenable: _setup,
+            builder: (context, setup, _) => switch (setup) {
+              null => const Scaffold(),
+              true => OnboardingScreen(onDone: () => _setup.value = false),
+              false => const HomeShell(),
+            },
+          ),
         ),
       ),
     );

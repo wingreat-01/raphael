@@ -15,7 +15,7 @@ class AiStatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (IconData? icon, Color? color, String? text, bool action) = !ai.isReady
-        ? (Icons.key_rounded, RaphaelColors.cyan, 'Add a Gemini or OpenRouter API key to start chatting.', true)
+        ? (Icons.key_rounded, RaphaelColors.cyan, 'Connect a free AI (Groq, Gemini or OpenRouter) to start chatting.', true)
         : chatError != null
             ? (Icons.error_outline_rounded, RaphaelColors.error, chatError, true)
             : (null, null, null, false);
@@ -43,7 +43,7 @@ class AiStatusBanner extends StatelessWidget {
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(builder: (_) => const AiServicesScreen()),
                       ),
-                      child: const Text('AI services'),
+                      child: Text(ai.isReady ? 'AI services' : 'Set up'),
                     ),
                 ],
               ),

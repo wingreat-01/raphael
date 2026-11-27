@@ -7,6 +7,7 @@ import '../../core/ui.dart';
 import '../ai/ai_settings.dart';
 import '../ai/online/ai_keys.dart';
 import '../ai/online/ai_service.dart';
+import '../onboarding/key_guide.dart';
 import '../tools/maps/routes.dart';
 import '../tools/web/web_search.dart';
 
@@ -21,7 +22,10 @@ class AiServicesScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: RaphaelColors.navy,
         surfaceTintColor: Colors.transparent,
-        title: const Text('AI SERVICES', style: TextStyle(letterSpacing: 4, fontSize: 16)),
+        title: const Text(
+          'AI SERVICES',
+          style: TextStyle(letterSpacing: 4, fontSize: 16),
+        ),
       ),
       body: HoloBackground(
         child: ListenableBuilder(
@@ -63,7 +67,10 @@ class AiServicesScreen extends StatelessWidget {
                     'Chats, memories, notes and reminders are stored only on this '
                     'phone. API keys are stored encrypted on this phone.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 11, color: RaphaelColors.textMuted),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: RaphaelColors.textMuted,
+                    ),
                   ),
                 ],
               ),
@@ -78,7 +85,10 @@ class AiServicesScreen extends StatelessWidget {
 /// Which service answers first; the other takes over at its limits.
 Widget _firstChoice(AppServices s) {
   final first = s.settings.value.first;
-  final rest = s.settings.value.order.skip(1).map((id) => id.label).join(', then ');
+  final rest = s.settings.value.order
+      .skip(1)
+      .map((id) => id.label)
+      .join(', then ');
   return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -86,10 +96,12 @@ Widget _firstChoice(AppServices s) {
       SegmentedButton<AiProviderId>(
         showSelectedIcon: false,
         segments: [
-          for (final id in AiProviderId.values) ButtonSegment(value: id, label: Text(id.label)),
+          for (final id in AiProviderId.values)
+            ButtonSegment(value: id, label: Text(id.label)),
         ],
         selected: {first},
-        onSelectionChanged: (v) => s.settings.update(s.settings.value.copyWith(first: v.single)),
+        onSelectionChanged: (v) =>
+            s.settings.update(s.settings.value.copyWith(first: v.single)),
       ),
       const SizedBox(height: 8),
       Text(
@@ -140,10 +152,11 @@ class _MapsPanelState extends State<_MapsPanel> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-                'In Google Cloud Console: create a project, add billing, enable '
-                '"Routes API", then create an API key (restrict it to Routes API) '
-                'and paste it here.',
-                style: TextStyle(fontSize: 13, color: RaphaelColors.textMuted)),
+              'In Google Cloud Console: create a project, add billing, enable '
+              '"Routes API", then create an API key (restrict it to Routes API) '
+              'and paste it here.',
+              style: TextStyle(fontSize: 13, color: RaphaelColors.textMuted),
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: ctl,
@@ -163,8 +176,14 @@ class _MapsPanelState extends State<_MapsPanel> {
             },
             child: const Text('Paste'),
           ),
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctl.text), child: const Text('Save')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, ctl.text),
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
@@ -181,9 +200,13 @@ class _MapsPanelState extends State<_MapsPanel> {
     });
     try {
       // Fixed places, so the test needs no location.
-      final r = await _routes.estimate(fromAddress: 'Cebu IT Park', to: 'SM Seaside City Cebu');
+      final r = await _routes.estimate(
+        fromAddress: 'Cebu IT Park',
+        to: 'SM Seaside City Cebu',
+      );
       _ok = true;
-      _result = 'Connected. IT Park → SM Seaside: ${formatMinutes(r.seconds)} '
+      _result =
+          'Connected. IT Park → SM Seaside: ${formatMinutes(r.seconds)} '
           '${r.motorcycle ? 'by motorcycle' : 'by car'}.';
     } on RoutesException catch (e) {
       _ok = false;
@@ -206,10 +229,13 @@ class _MapsPanelState extends State<_MapsPanel> {
           Text(
             key == null
                 ? 'Not set up. Add a Google Maps key so RAPHAEL can tell how long a ride '
-                    'takes with live traffic. "Take me to…" works without a key.'
+                      'takes with live traffic. "Take me to…" works without a key.'
                 : 'Key ${AiKeys.mask(key)}'
-                    '${usage == null ? '' : '  ·  ${usage.$1} of ${usage.$2} checks used today'}',
-            style: const TextStyle(fontSize: 13, color: RaphaelColors.textMuted),
+                      '${usage == null ? '' : '  ·  ${usage.$1} of ${usage.$2} checks used today'}',
+            style: const TextStyle(
+              fontSize: 13,
+              color: RaphaelColors.textMuted,
+            ),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -241,7 +267,10 @@ class _MapsPanelState extends State<_MapsPanel> {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 _result!,
-                style: TextStyle(fontSize: 12, color: _ok == true ? RaphaelColors.cyan : RaphaelColors.error),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: _ok == true ? RaphaelColors.cyan : RaphaelColors.error,
+                ),
               ),
             ),
           const SizedBox(height: 8),
@@ -293,8 +322,10 @@ class _SearchPanelState extends State<_SearchPanel> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Create a free key at app.tavily.com and paste it here.',
-                style: TextStyle(fontSize: 13, color: RaphaelColors.textMuted)),
+            const Text(
+              'Create a free key at app.tavily.com and paste it here.',
+              style: TextStyle(fontSize: 13, color: RaphaelColors.textMuted),
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: ctl,
@@ -314,8 +345,14 @@ class _SearchPanelState extends State<_SearchPanel> {
             },
             child: const Text('Paste'),
           ),
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctl.text), child: const Text('Save')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, ctl.text),
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
@@ -333,7 +370,9 @@ class _SearchPanelState extends State<_SearchPanel> {
     try {
       final r = await _web.search('Philippines news today');
       _ok = r.isNotEmpty;
-      _result = r.isEmpty ? 'Connected, but the test search found nothing.' : 'Connected. Found ${r.length} results.';
+      _result = r.isEmpty
+          ? 'Connected, but the test search found nothing.'
+          : 'Connected. Found ${r.length} results.';
     } on WebSearchException catch (e) {
       _ok = false;
       _result = e.message;
@@ -355,10 +394,13 @@ class _SearchPanelState extends State<_SearchPanel> {
           Text(
             key == null
                 ? 'Not set up. RAPHAEL can search the internet for current news, prices '
-                    'and weather once you add a free Tavily key.'
+                      'and weather once you add a free Tavily key.'
                 : 'Key ${AiKeys.mask(key)}'
-                    '${usage == null ? '' : '  ·  ${usage.$1} of ${usage.$2} searches used today'}',
-            style: const TextStyle(fontSize: 13, color: RaphaelColors.textMuted),
+                      '${usage == null ? '' : '  ·  ${usage.$1} of ${usage.$2} searches used today'}',
+            style: const TextStyle(
+              fontSize: 13,
+              color: RaphaelColors.textMuted,
+            ),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -390,7 +432,10 @@ class _SearchPanelState extends State<_SearchPanel> {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 _result!,
-                style: TextStyle(fontSize: 12, color: _ok == true ? RaphaelColors.cyan : RaphaelColors.error),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: _ok == true ? RaphaelColors.cyan : RaphaelColors.error,
+                ),
               ),
             ),
           const SizedBox(height: 8),
@@ -423,12 +468,6 @@ class _ProviderPanelState extends State<_ProviderPanel> {
 
   AiProviderId get id => widget.id;
 
-  static const _keyPages = {
-    AiProviderId.groq: 'console.groq.com/keys',
-    AiProviderId.gemini: 'aistudio.google.com/apikey',
-    AiProviderId.openRouter: 'openrouter.ai/keys',
-  };
-
   Future<void> _editKey() async {
     final services = AppServices.of(context);
     final ctl = TextEditingController();
@@ -436,22 +475,23 @@ class _ProviderPanelState extends State<_ProviderPanel> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('${id.label} API key'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Create a free key at ${_keyPages[id]} and paste it here.',
-                style: const TextStyle(fontSize: 13, color: RaphaelColors.textMuted)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: ctl,
-              autofocus: true,
-              obscureText: true,
-              enableSuggestions: false,
-              autocorrect: false,
-              decoration: const InputDecoration(hintText: 'Paste key'),
-            ),
-          ],
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              KeySteps(id),
+              const SizedBox(height: 12),
+              TextField(
+                controller: ctl,
+                autofocus: true,
+                obscureText: true,
+                enableSuggestions: false,
+                autocorrect: false,
+                decoration: const InputDecoration(hintText: 'Paste key'),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -461,8 +501,14 @@ class _ProviderPanelState extends State<_ProviderPanel> {
             },
             child: const Text('Paste'),
           ),
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctl.text), child: const Text('Save')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, ctl.text),
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
@@ -519,7 +565,9 @@ class _ProviderPanelState extends State<_ProviderPanel> {
   Future<void> _setModel(String model) async {
     final services = AppServices.of(context);
     final st = services.settings.value;
-    await services.settings.update(st.withProvider(id, st.provider(id).copyWith(model: model)));
+    await services.settings.update(
+      st.withProvider(id, st.provider(id).copyWith(model: model)),
+    );
     services.ai.clearCooldown(id);
   }
 
@@ -543,8 +591,8 @@ class _ProviderPanelState extends State<_ProviderPanel> {
               key == null
                   ? 'No API key'
                   : note != null
-                      ? '$note (skipped for now)'
-                      : 'Key ${AiKeys.mask(key)}',
+                  ? '$note (skipped for now)'
+                  : 'Key ${AiKeys.mask(key)}',
               style: TextStyle(
                 fontSize: 12,
                 color: note != null ? Colors.amber : RaphaelColors.textMuted,
@@ -571,7 +619,10 @@ class _ProviderPanelState extends State<_ProviderPanel> {
                     onPressed: _testing ? null : _test,
                     child: Text(_testing ? 'Testing…' : 'Test'),
                   ),
-                  TextButton(onPressed: _removeKey, child: const Text('Remove key')),
+                  TextButton(
+                    onPressed: _removeKey,
+                    child: const Text('Remove key'),
+                  ),
                 ],
               ],
             ),
@@ -583,7 +634,9 @@ class _ProviderPanelState extends State<_ProviderPanel> {
                 _testResult!,
                 style: TextStyle(
                   fontSize: 12,
-                  color: _testOk == true ? RaphaelColors.cyan : RaphaelColors.error,
+                  color: _testOk == true
+                      ? RaphaelColors.cyan
+                      : RaphaelColors.error,
                 ),
               ),
             ),
@@ -600,17 +653,26 @@ class _ProviderPanelState extends State<_ProviderPanel> {
                         ? Text(
                             p.model.isEmpty ? 'Automatic' : p.model,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 13, color: RaphaelColors.textMuted),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: RaphaelColors.textMuted,
+                            ),
                           )
                         : DropdownButton<String>(
                             isExpanded: true,
                             value: models.contains(p.model) ? p.model : '',
                             items: [
-                              const DropdownMenuItem(value: '', child: Text('Automatic')),
+                              const DropdownMenuItem(
+                                value: '',
+                                child: Text('Automatic'),
+                              ),
                               for (final m in models)
                                 DropdownMenuItem(
                                   value: m,
-                                  child: Text(m, overflow: TextOverflow.ellipsis),
+                                  child: Text(
+                                    m,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                             ],
                             onChanged: (m) => _setModel(m ?? ''),
@@ -629,7 +691,10 @@ class _ProviderPanelState extends State<_ProviderPanel> {
                 padding: EdgeInsets.fromLTRB(12, 4, 0, 0),
                 child: Text(
                   'Only free models (ending in ":free") are listed.',
-                  style: TextStyle(fontSize: 11, color: RaphaelColors.textMuted),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: RaphaelColors.textMuted,
+                  ),
                 ),
               ),
           ],

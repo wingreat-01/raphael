@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:raphael/app/app.dart';
+import 'package:raphael/core/permission_rationale.dart';
+import 'package:raphael/features/onboarding/onboarding_screen.dart';
 import 'package:raphael/features/ai/ai_settings.dart';
 import 'package:raphael/features/avatar/rafael_avatar.dart';
 import 'package:raphael/features/chat/data/chat_database.dart';
@@ -59,7 +61,7 @@ void main() {
       settings: settings,
       keys: keys,
       httpClient: () => MockClient((req) async => req.method == 'GET'
-          ? http.Response('{"models":[{"name":"models/gemini-test-flash","supportedGenerationMethods":["generateContent"]}]}', 200)
+          ? http.Response('{"models":[{"name":"models/gemini-test-flash","supportedGenerationMethods":["generateContent"]}],"data":[{"id":"llama-3.3-70b-versatile"}]}', 200)
           : http.Response(
             'data: {"choices":[{"delta":{"content":"OK"}}]}\n\ndata: [DONE]\n',
             200,
@@ -109,12 +111,59 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('first-time setup: welcome, guided free key, ready', (tester) async {
+    await pumpApp(tester, const Size(400, 900), ready: false);
+    var done = false;
+    PermissionRationale.navigatorKey.currentState!.push(MaterialPageRoute<void>(
+      builder: (_) => OnboardingScreen(onDone: () => done = true),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Hi, I\'m RAPHAEL'), findsOneWidget);
+
+    await tester.tap(find.text('Get started'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Connect a free AI'), findsOneWidget);
+    expect(find.text('Open Groq'), findsOneWidget, reason: 'opens console.groq.com/keys');
+    expect(find.textContaining('Create API Key'), findsOneWidget);
+
+    final field = find.byType(TextField).first;
+    await tester.enterText(field, 'wrong-key');
+    await tester.pump();
+    expect(find.textContaining('Groq keys start with gsk_'), findsOneWidget);
+    await tester.enterText(field, 'gsk_test123');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Connect').first);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Connected. Groq answered.'), findsOneWidget);
+    expect(keys.keyFor(AiProviderId.groq), 'gsk_test123');
+
+    final vertical = find.descendant(
+      of: find.byType(OnboardingScreen),
+      matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down),
+    );
+    await tester.scrollUntilVisible(find.text('Continue'), 200, scrollable: vertical.first);
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('You\'re ready'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Start'), 200, scrollable: vertical.last);
+    await tester.tap(find.text('Start'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump();
+    expect(done, isTrue);
+    expect(await OnboardingScreen.isDone(), isTrue);
+  });
+
   testWidgets('no API key: banner shown, input disabled, key can be added',
       (tester) async {
     await pumpApp(tester, const Size(400, 860), ready: false);
     expect(find.textContaining('API key to start chatting'), findsWidgets);
+    expect(find.text('Connect a free AI (Groq, Gemini or OpenRouter) to start chatting.'), findsOneWidget);
 
-    await tester.tap(find.text('AI services'));
+    await tester.tap(find.text('Set up'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(AiServicesScreen), findsOneWidget);
