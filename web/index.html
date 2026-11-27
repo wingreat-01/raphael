@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="RAPHAEL, an offline personal AI assistant.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="RAPHAEL">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>RAPHAEL</title>
+  <link rel="manifest" href="manifest.json">
+
+  <meta name="theme-color" content="#03060C">
+
+  <!--
+    raphael_sw.js caches the app and adds the cross-origin isolation
+    headers (COOP/COEP) that the browser database storage uses, which
+    servers such as `flutter run -d web-server` cannot send. The page reloads
+    once when the worker first takes control. Needs https:// or localhost.
+  -->
+  <script>
+    (() => {
+      const sw = navigator.serviceWorker;
+      if (!sw || !window.isSecureContext) return;
+      const KEY = 'raphael-sw-reloads';
+      const reloadOnce = () => {
+        const n = Number(sessionStorage.getItem(KEY) || 0);
+        if (window.crossOriginIsolated || n >= 2) return; // never loop
+        sessionStorage.setItem(KEY, String(n + 1));
+        window.location.reload();
+      };
+      sw.register('raphael_sw.js').then((reg) => {
+        if (reg.active && !sw.controller) reloadOnce();
+      }).catch((e) => console.warn('RAPHAEL service worker failed:', e));
+      sw.addEventListener('controllerchange', reloadOnce);
+      if (sw.controller) reloadOnce();
+      if (window.crossOriginIsolated) sessionStorage.removeItem(KEY);
+    })();
+  </script>
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
